@@ -1,17 +1,33 @@
 package main
 
-import "net/http"
+import (
+	"encoding/json"
+	"net/http"
+)
 
-func (cfg *apiConfig) handlerValidate(w http.ResponseWriter, r *http.Request) {
-	if len(r.) > 140 {
-		respondWithError(w, r.Response.StatusCode)
+func handlerValidate(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		Body string `json:"body"`
 	}
-}
+	type returnVals struct {
+		Valid bool `json:"valid"`
+	}
 
-func respondWithError(w http.ResponseWriter, code int, msg string) {
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters", err)
+		return
+	}
 
-}
+	const maxChirpLength = 140
+	if len(params.Body) > maxChirpLength {
+		respondWithError(w, http.StatusBadRequest, "Chirp is too long", nil)
+		return
+	}
 
-func respondWithJSON(w http.ResponseWriter, code int, payload interface{}) {
-
+	respondWithJSON(w, http.StatusOK, returnVals{
+		Valid: true,
+	})
 }
