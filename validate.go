@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 )
 
 func handlerValidate(w http.ResponseWriter, r *http.Request) {
@@ -10,7 +11,7 @@ func handlerValidate(w http.ResponseWriter, r *http.Request) {
 		Body string `json:"body"`
 	}
 	type returnVals struct {
-		Valid bool `json:"valid"`
+		Clean_Body string `json:"cleaned_body"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -27,7 +28,26 @@ func handlerValidate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	badWords := map[string]struct{}{
+		"kerfuffle": {},
+		"sharbert":  {},
+		"fornax":    {},
+	}
+	cleanStr := filterProfanity(params.Body, badWords)
+
 	respondWithJSON(w, http.StatusOK, returnVals{
-		Valid: true,
+		Clean_Body: cleanStr,
 	})
+}
+
+func filterProfanity(body string, badWords map[string]struct{}) string {
+	stringList := strings.Split(body, " ")
+
+	for i, word := range stringList {
+		tmp := strings.ToLower(word)
+		if _, ok := badWords[tmp]; ok {
+			stringList[i] = "****"
+		}
+	}
+	return strings.Join(stringList, " ")
 }
