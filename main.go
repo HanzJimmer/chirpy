@@ -1,17 +1,34 @@
 package main
 
 import (
+	"database/sql"
+	"log"
 	"net/http"
+	"os"
 	"sync/atomic"
+
+	"github.com/HanzJimmer/chirpy/internal/database"
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 )
 
 type apiConfig struct {
 	fileserverHits atomic.Int32
+	db             *database.Queries
 }
 
 func main() {
 	const port = "8080"
-	apiCfg := apiConfig{fileserverHits: atomic.Int32{}}
+
+	godotenv.Load()
+	dbURL := os.Getenv("DB_URL")
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		log.Fatalf("error accessing the database: %v", err)
+	}
+
+	dbQueries := database.New(db)
+	apiCfg := apiConfig{fileserverHits: atomic.Int32{}, db: dbQueries}
 	serveMux := http.NewServeMux()
 
 	serveMux.Handle("/app/", apiCfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir(".")))))
