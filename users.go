@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"log"
 	"net/http"
 	"time"
 
@@ -25,15 +24,13 @@ func (cfg *apiConfig) handlerUser(w http.ResponseWriter, r *http.Request) {
 	userEmail := parameters{}
 	err := decoder.Decode(&userEmail)
 	if err != nil {
-		log.Printf("Error retrieving email: %s", err)
-		w.WriteHeader(500)
+		respondWithError(w, http.StatusInternalServerError, "Error retrieving email", err)
 		return
 	}
 
 	data, err := cfg.db.CreateUser(r.Context(), userEmail.Email)
 	if err != nil {
-		log.Printf("Error creating user: %s", err)
-		w.WriteHeader(500)
+		respondWithError(w, http.StatusInternalServerError, "Error creating user", err)
 		return
 	}
 
