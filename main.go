@@ -44,8 +44,11 @@ func main() {
 	serveMux.HandleFunc("GET /api/healthz", handlerReadiness)
 	serveMux.HandleFunc("GET /admin/metrics", apiCfg.handlerMetrics)
 	serveMux.HandleFunc("POST /admin/reset", apiCfg.handlerResetHits)
-	serveMux.HandleFunc("POST /api/users", apiCfg.handlerUser)
-	serveMux.HandleFunc("POST /api/chirps", apiCfg.handlerChirps)
+	serveMux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
+	serveMux.HandleFunc("POST /api/chirps", apiCfg.handlerChirpsCreate)
+	serveMux.HandleFunc("GET /api/chirps", apiCfg.handlerGetChirps)
+	serveMux.HandleFunc("GET /api/chirps/{chirpID}", apiCfg.handlerGetChirpByID)
+	serveMux.HandleFunc("POST /api/login", apiCfg.handlerLogin)
 
 	localServer := http.Server{Handler: serveMux, Addr: ":" + port}
 	localServer.ListenAndServe()
