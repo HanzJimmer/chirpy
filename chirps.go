@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/HanzJimmer/chirpy/internal/auth"
 	"github.com/HanzJimmer/chirpy/internal/database"
 	"github.com/google/uuid"
 )
@@ -20,13 +21,24 @@ type Chirp struct {
 
 func (cfg *apiConfig) handlerChirpsCreate(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Body   string `json:"body"`
-		UserID string `json:"user_id"`
+		Body string `json:"body"`
+	}
+
+	token, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "401 Unauthorized - no header set", err)
+		return
+	}
+
+	userID, err := auth.ValidateJWT(token, cfg.secret)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "couldn't validate JWT", err)
+		return
 	}
 
 	decoder := json.NewDecoder(r.Body)
 	chirp := parameters{}
-	err := decoder.Decode(&chirp)
+	err = decoder.Decode(&chirp)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error retrieving chirp", err)
 		return
@@ -38,14 +50,9 @@ func (cfg *apiConfig) handlerChirpsCreate(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	userUUID, err := uuid.Parse(chirp.UserID)
-	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "invalid userID", err)
-		return
-	}
 	chirpParam := database.CreateChirpParams{
 		Body:   validatedChirp,
-		UserID: userUUID,
+		UserID: userID,
 	}
 
 	data, err := cfg.db.CreateChirp(r.Context(), chirpParam)
