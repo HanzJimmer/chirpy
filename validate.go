@@ -6,12 +6,6 @@ import (
 )
 
 func validate_chirp(body string) (string, error) {
-	// type parameters struct {
-	// 	Body string `json:"body"`
-	// }
-	// type returnVals struct {
-	// 	Clean_Body string `json:"cleaned_body"`
-	//}
 
 	const maxChirpLength = 140
 	if len(body) > maxChirpLength {
