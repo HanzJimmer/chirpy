@@ -14,7 +14,7 @@ import (
 func HashPassword(password string) (string, error) {
 	hashedPassword, err := argon2id.CreateHash(password, argon2id.DefaultParams)
 	if err != nil {
-		return "", fmt.Errorf("Error hashing password: %v", err)
+		return "", err
 	}
 	return hashedPassword, nil
 }
@@ -22,7 +22,7 @@ func HashPassword(password string) (string, error) {
 func CheckPasswordHash(password string, hash string) (bool, error) {
 	passMatch, err := argon2id.ComparePasswordAndHash(password, hash)
 	if err != nil {
-		return passMatch, fmt.Errorf("error in password compare: %v", err)
+		return passMatch, err
 	}
 	return passMatch, nil
 }

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"net/http"
 	"time"
 
@@ -14,7 +13,7 @@ func (cfg *apiConfig) handlerRefresh(w http.ResponseWriter, r *http.Request) {
 	}
 	refToken, err := auth.GetBearerToken(r.Header)
 	if err != nil {
-		respondWithError(w, http.StatusUnauthorized, "no valid token", errors.New(""))
+		respondWithError(w, http.StatusUnauthorized, "no valid token", err)
 		return
 	}
 	user, err := cfg.db.GetUserFromRefreshToken(r.Context(), refToken)
