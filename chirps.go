@@ -73,6 +73,70 @@ func (cfg *apiConfig) handlerChirpsCreate(w http.ResponseWriter, r *http.Request
 	respondWithJSON(w, http.StatusCreated, fullChirp)
 }
 
+func (cfg *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
+	//alter to put all this into a helper function
+	//similar to solution at https://www.boot.dev/solution/c1a4f8aa-de85-45fe-9e70-e49a98e14e3a
+	userID := r.URL.Query().Get("author_id")
+	chirpListDB := []database.Chirp{}
+	var err error
+	if userID == "" {
+		chirpListDB, err = cfg.db.GetAllChirps(r.Context())
+	} else {
+		var userUUID uuid.UUID
+		userUUID, err = uuid.Parse(userID)
+		if err != nil {
+			respondWithError(w, http.StatusBadRequest, "invalid userID", err)
+			return
+		}
+		chirpListDB, err = cfg.db.GetChirpsByUser(r.Context(), userUUID)
+	}
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "error retriving chirp list", err)
+		return
+	}
+
+	chirpListGo := []Chirp{}
+	for _, chirp := range chirpListDB {
+		temp := Chirp{
+			ID:        chirp.ID,
+			CreatedAt: chirp.CreatedAt.Time,
+			UpdatedAt: chirp.UpdatedAt.Time,
+			Body:      chirp.Body,
+			UserID:    chirp.UserID,
+		}
+		chirpListGo = append(chirpListGo, temp)
+	}
+	respondWithJSON(w, http.StatusOK, chirpListGo)
+}
+
+func (cfg *apiConfig) handlerGetChirpByID(w http.ResponseWriter, r *http.Request) {
+	type paramters struct {
+		ID uuid.UUID `json:"id"`
+	}
+
+	chirpIDStr := r.PathValue("chirpID")
+	chirpID, err := uuid.Parse(chirpIDStr)
+	if err != nil {
+		respondWithError(w, http.StatusBadRequest, "invalid chirpID", err)
+		return
+	}
+
+	chirp, err := cfg.db.GetChirpByID(r.Context(), chirpID)
+	if err != nil {
+		respondWithError(w, http.StatusNotFound, "chirp not found", err)
+		return
+	}
+
+	chirpGo := Chirp{
+		ID:        chirp.ID,
+		CreatedAt: chirp.CreatedAt.Time,
+		UpdatedAt: chirp.UpdatedAt.Time,
+		Body:      chirp.Body,
+		UserID:    chirp.UserID,
+	}
+	respondWithJSON(w, http.StatusOK, chirpGo)
+}
+
 func (cfg *apiConfig) handlerChirpsDelete(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Body string `json:"body"`
