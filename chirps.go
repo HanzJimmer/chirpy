@@ -111,13 +111,6 @@ func (cfg *apiConfig) handlerChirpsDelete(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	// decoder := json.NewDecoder(r.Body)
-	// chirp := parameters{}
-	// err = decoder.Decode(&chirp)
-	// if err != nil {
-	// 	respondWithError(w, http.StatusInternalServerError, "error retrieving chirp", err)
-	// 	return
-	// }
 	err = cfg.db.DeleteChirp(r.Context(), chirp.ID)
 	if err != nil {
 		respondWithError(w, http.StatusNotFound, "couldn't delete chirp", err)
