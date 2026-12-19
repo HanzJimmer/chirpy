@@ -36,6 +36,7 @@ func (cfg *apiConfig) handlerGetChirpByID(w http.ResponseWriter, r *http.Request
 	chirpID, err := uuid.Parse(chirpIDStr)
 	if err != nil {
 		respondWithError(w, http.StatusBadRequest, "invalid chirpID", err)
+		return
 	}
 
 	chirp, err := cfg.db.GetChirpByID(r.Context(), chirpID)
